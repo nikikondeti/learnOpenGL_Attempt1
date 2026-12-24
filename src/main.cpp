@@ -45,8 +45,16 @@ int main() {
 
     //keep drawing images with user input until told to stop -- render loop
     while (!glfwWindowShouldClose(window)) {
+
+        //input
         processInput(window);
 
+        //rendering commands for each frame here
+            //clear the screen's color buffer
+        glClearColor(0.2f, 0.3f, 0.3f, 1.0f); //specificy color
+        glClear(GL_COLOR_BUFFER_BIT);
+
+        //check, call events, swap buffers
         glfwSwapBuffers(window); //swap color buffer
         glfwPollEvents(); //chks for keyboard input/mouse movement
     }
