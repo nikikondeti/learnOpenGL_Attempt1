@@ -27,6 +27,7 @@ void processInput(GLFWwindow *window) { //want input control, takes window + key
     if(glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS) //if user used esc key
         glfwSetWindowShouldClose(window, true);
 }
+
 //for initial compile + searching for linker issues 
 int main() {
     //instantiating the GLFW window
@@ -53,7 +54,6 @@ int main() {
         return -1;
     }
 
-
     //write the vertex shader in shader language GLSL
     unsigned int vertexShader;
     vertexShader = glCreateShader(GL_VERTEX_SHADER);
@@ -69,7 +69,6 @@ int main() {
         std:: cout << "ERROR::SHADER::VERTEX::COMPILATION_FAILED\n" << infoLog << std::endl; 
     }
 
-
     //fragment shader = calculating color output of pixels
     unsigned int fragmentShader;
     fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
@@ -82,6 +81,22 @@ int main() {
         std:: cout << "ERROR::SHADER::FRAGMENT::COMPILATION_FAILED\n" << infoLog << std::endl;
     }
 
+    //shader program, to link shaders
+    unsigned int shaderProgram;
+    shaderProgram = glCreateProgram();
+    glAttachShader(shaderProgram, vertexShader);
+    glAttachShader(shaderProgram, fragmentShader);
+    glLinkProgram(shaderProgram);
+    //chking for compile errors
+    glGetProgramiv(shaderProgram, GL_LINK_STATUS, &success);
+    if (!success) {
+        glGetProgramInfoLog(shaderProgram, 512, NULL, infoLog);
+    }
+    //no longer need old shader objects (bc all merged/linked in shaderProgram)
+    glDeleteShader(vertexShader);
+    glDeleteShader(fragmentShader);
+
+    //-------------------------------------------------------------------------------------------------------------------------
 
     //vertex input
     float vertices[] = { //c-style array?
@@ -92,18 +107,24 @@ int main() {
 
     unsigned int VBO;
     glGenBuffers(1, &VBO); //vertex buffer obj
-    glBindBuffer(GL_ARRAY_BUFFER, VBO); //stored vertex within memory using buffer obj
+
+    unsigned int VAO;
+    glGenVertexArrays(1, &VAO);
+
+    glBindVertexArray(VAO);
+    glBindBuffer(GL_ARRAY_BUFFER, VBO);
     glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
-
-   
-
-    
-
-
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
+    glEnableVertexAttribArray(0);
 
     glViewport(0, 0, 800, 600); //size of rendering window to know the data + coor 
     //whenever the user resizes the window, the viewport must be adjusted too
     glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
+
+
+    //--------------------------------------------------------------------------------------------------------------------------
+
+
 
     //keep drawing images with user input until told to stop -- render loop
     while (!glfwWindowShouldClose(window)) {
@@ -115,6 +136,23 @@ int main() {
             //clear the screen's color buffer
         glClearColor(0.2f, 0.3f, 0.3f, 1.0f); //specify color
         glClear(GL_COLOR_BUFFER_BIT);
+
+
+        //to draw an obj (repeated everytime for an obj)
+        //copy vertices array in a buffer
+        glBindBuffer(GL_ARRAY_BUFFER, VBO); //stored vertex within memory using buffer obj
+        glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
+        //set vertex attribute pointers
+        //how it should interpret the vertex data
+        glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
+        glEnableVertexAttribArray(0);
+        //use shader program 
+        glUseProgram(shaderProgram); //the program obj that'll be used from now on -- to activate
+
+        //draw obj
+        glBindVertexArray(VAO);
+        glDrawArrays(GL_TRIANGLES, 0, 3);
+
 
         //check, call events, swap buffers
         glfwSwapBuffers(window); //swap color buffer
