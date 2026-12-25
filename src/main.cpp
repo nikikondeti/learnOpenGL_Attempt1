@@ -4,6 +4,20 @@
 
 //comments = my own understanding explained in my own words
 
+const char *vertexShaderSource = "#version 330 core\n"
+    "layout (location = 0) in vec3 aPos;\n"
+    "void main()\n"
+    "{\n"
+    "   gl_Position = vec4(aPos.x, aPos.y, aPos.z, 1.0);\n"
+    "}\0";
+
+const char *fragmentShaderSource = "#version 330 core\n "
+    "out vec4 FragColor;\n"
+    "void main()"
+    "{\n"
+    "   FragColor = vec4(1.0f, 0.5f, 0.2f, 1.0f);\n"
+    "}\n\0";
+
 void framebuffer_size_callback(GLFWwindow* window, int width, int height) {
         glViewport(0, 0, width, height);
 };
@@ -39,6 +53,54 @@ int main() {
         return -1;
     }
 
+
+    //write the vertex shader in shader language GLSL
+    unsigned int vertexShader;
+    vertexShader = glCreateShader(GL_VERTEX_SHADER);
+    glShaderSource(vertexShader, 1, &vertexShaderSource, NULL);
+    glCompileShader(vertexShader);
+    //checking if glShaderSource compiled (for compile errors)
+    int success;
+    char infoLog[512];
+    glGetShaderiv(vertexShader, GL_COMPILE_STATUS, &success);
+
+    if (!success) {
+        glGetShaderInfoLog(vertexShader, 512, NULL, infoLog);
+        std:: cout << "ERROR::SHADER::VERTEX::COMPILATION_FAILED\n" << infoLog << std::endl; 
+    }
+
+
+    //fragment shader = calculating color output of pixels
+    unsigned int fragmentShader;
+    fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
+    glShaderSource(fragmentShader, 1, &fragmentShaderSource, NULL);
+    glCompileShader(fragmentShader);
+    //checking for compile errors
+    glGetShaderiv(fragmentShader, GL_COMPILE_STATUS, &success);
+    if (!success) {
+        glGetShaderInfoLog(vertexShader, 512, NULL, infoLog);
+        std:: cout << "ERROR::SHADER::FRAGMENT::COMPILATION_FAILED\n" << infoLog << std::endl;
+    }
+
+
+    //vertex input
+    float vertices[] = { //c-style array?
+        -0.5f, -0.5f, 0.0f, 
+        0.5f, -0.5f, 0.0f,
+        0.0f, 0.5f, 0.0f //z is zero to make depth 0 for 2d orientation
+    };
+
+    unsigned int VBO;
+    glGenBuffers(1, &VBO); //vertex buffer obj
+    glBindBuffer(GL_ARRAY_BUFFER, VBO); //stored vertex within memory using buffer obj
+    glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
+
+   
+
+    
+
+
+
     glViewport(0, 0, 800, 600); //size of rendering window to know the data + coor 
     //whenever the user resizes the window, the viewport must be adjusted too
     glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
@@ -51,7 +113,7 @@ int main() {
 
         //rendering commands for each frame here
             //clear the screen's color buffer
-        glClearColor(0.2f, 0.3f, 0.3f, 1.0f); //specificy color
+        glClearColor(0.2f, 0.3f, 0.3f, 1.0f); //specify color
         glClear(GL_COLOR_BUFFER_BIT);
 
         //check, call events, swap buffers
