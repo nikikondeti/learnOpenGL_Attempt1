@@ -1,8 +1,10 @@
 #include <glad/glad.h>
-#include <GLFW/glfw3.h> //do I need this?
+#include <GLFW/glfw3.h> 
 #include <iostream>
 
 //comments = my own understanding explained in my own words
+
+//DEC 25 = ERROR (Hello Triangle) -- the triangle is small in the left corner, then when I move the window it's positioned big like the tutorial
 
 const char *vertexShaderSource = "#version 330 core\n"
     "layout (location = 0) in vec3 aPos;\n"
@@ -105,9 +107,20 @@ int main() {
         0.0f, 0.5f, 0.0f //z is zero to make depth 0 for 2d orientation
     };
 
+    //VBO
     unsigned int VBO;
     glGenBuffers(1, &VBO); //vertex buffer obj
 
+    //to draw an obj (repeated everytime for an obj)
+    //copy vertices array in a buffer
+    glBindBuffer(GL_ARRAY_BUFFER, VBO); //stored vertex within memory using buffer obj
+    glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
+    //set vertex attribute pointers
+    //how it should interpret the vertex data
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
+    glEnableVertexAttribArray(0);
+
+    //VAO
     unsigned int VAO;
     glGenVertexArrays(1, &VAO);
 
@@ -117,14 +130,14 @@ int main() {
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
     glEnableVertexAttribArray(0);
 
+
+
     glViewport(0, 0, 800, 600); //size of rendering window to know the data + coor 
     //whenever the user resizes the window, the viewport must be adjusted too
     glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
 
 
     //--------------------------------------------------------------------------------------------------------------------------
-
-
 
     //keep drawing images with user input until told to stop -- render loop
     while (!glfwWindowShouldClose(window)) {
@@ -137,22 +150,11 @@ int main() {
         glClearColor(0.2f, 0.3f, 0.3f, 1.0f); //specify color
         glClear(GL_COLOR_BUFFER_BIT);
 
-
-        //to draw an obj (repeated everytime for an obj)
-        //copy vertices array in a buffer
-        glBindBuffer(GL_ARRAY_BUFFER, VBO); //stored vertex within memory using buffer obj
-        glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
-        //set vertex attribute pointers
-        //how it should interpret the vertex data
-        glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
-        glEnableVertexAttribArray(0);
         //use shader program 
         glUseProgram(shaderProgram); //the program obj that'll be used from now on -- to activate
-
         //draw obj
         glBindVertexArray(VAO);
         glDrawArrays(GL_TRIANGLES, 0, 3);
-
 
         //check, call events, swap buffers
         glfwSwapBuffers(window); //swap color buffer
